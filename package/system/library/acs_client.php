@@ -13,6 +13,10 @@ class AcsClient {
 
 	public const PRINT_THERMAL = 1;
 	public const PRINT_A4 = 2;
+	/**
+	 * Labels that ACS gives in one answer
+	 */
+	public const PRINT_LIMIT = 10;
 
 	/**
 	 * Constructor
@@ -98,19 +102,20 @@ class AcsClient {
 	/**
 	 * Get the label of a voucher
 	 *
-	 * @param string $voucher_no
+	 * @param string $voucher_no     up to 10, with commas between them
 	 * @param int    $print_type
+	 * @param int    $start_position the first free label on an A4 page, 1 to 3
 	 *
 	 * @throws AcsException
 	 *
 	 * @return string PDF
 	 */
-	public function printVoucher(string $voucher_no, int $print_type = self::PRINT_THERMAL): string {
+	public function printVoucher(string $voucher_no, int $print_type = self::PRINT_THERMAL, int $start_position = 1): string {
 		$output = $this->call('ACS_Print_Voucher', [
 			'Language'       => 'GR',
 			'Voucher_No'     => $voucher_no,
 			'Print_Type'     => $print_type == self::PRINT_A4 ? self::PRINT_A4 : self::PRINT_THERMAL,
-			'Start_Position' => 1
+			'Start_Position' => max(1, min(3, $start_position))
 		]);
 
 		return $this->pdf($output['ACSValueOutput'][0]['ACSObjectOutput'] ?? null);

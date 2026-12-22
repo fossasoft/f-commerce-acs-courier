@@ -418,7 +418,7 @@ class AcsCourier extends \Fcommerce\System\Engine\Controller {
 	}
 
 	/**
-	 * Get the label of a voucher from ACS
+	 * Get the label of a voucher from ACS, or of up to 10 vouchers in one file
 	 *
 	 * @return void
 	 */
@@ -426,12 +426,23 @@ class AcsCourier extends \Fcommerce\System\Engine\Controller {
 		$this->load->language(self::ROUTE);
 		$this->load->model(self::ROUTE);
 
-		$voucher_info = $this->model_extension_acs_courier_other_acs_courier->getVoucher((int)($this->request->get['acs_voucher_id'] ?? 0));
+		$ids = array_slice(array_unique(array_map('intval', explode(',', (string)($this->request->get['acs_voucher_id'] ?? '')))), 0, AcsClient::PRINT_LIMIT);
 
-		if (!$voucher_info || !$voucher_info['status']) {
-			$this->message($this->language->get('error_voucher'), 404);
+		$numbers = [];
+		$voucher_info = [];
 
-			return;
+		foreach ($ids as $acs_voucher_id) {
+			$result = $this->model_extension_acs_courier_other_acs_courier->getVoucher($acs_voucher_id);
+
+			// Vouchers of the test and the live environment are not printed together
+			if (!$result || !$result['status'] || ($voucher_info && $voucher_info['environment'] != $result['environment'])) {
+				$this->message($this->language->get('error_voucher'), 404);
+
+				return;
+			}
+
+			$voucher_info = $result;
+			$numbers[] = $result['voucher_no'];
 		}
 
 		// With the credentials the voucher was made with, whatever is selected now
@@ -446,7 +457,7 @@ class AcsCourier extends \Fcommerce\System\Engine\Controller {
 		$print_type = (int)($this->request->get['print_type'] ?? $this->printType());
 
 		try {
-			$this->pdf($client->printVoucher($voucher_info['voucher_no'], $print_type), 'acs-' . $voucher_info['voucher_no']);
+			$this->pdf($client->printVoucher(implode(',', $numbers), $print_type, (int)($this->request->get['start'] ?? 1)), 'acs-' . (count($numbers) > 1 ? 'labels-' . count($numbers) : $numbers[0]));
 		} catch (AcsException $e) {
 			$this->message(sprintf($this->language->get('error_acs'), $e->getMessage()));
 		}
@@ -716,7 +727,9 @@ class AcsCourier extends \Fcommerce\System\Engine\Controller {
 		return $this->load->view('extension/acs_courier/other/acs_voucher_list', [
 			't'        => $this->language->all('acs'),
 			'order_id' => $order_id,
-			'vouchers' => $vouchers
+			'vouchers' => $vouchers,
+			'print'    => $this->url->link(self::ROUTE . '.print', $token, true),
+			'limit'    => AcsClient::PRINT_LIMIT
 		]);
 	}
 

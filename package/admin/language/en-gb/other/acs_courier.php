@@ -36,6 +36,9 @@ $_['text_after']             = 'After the voucher is created';
 $_['text_customer']          = 'Email the customer the tracking number';
 $_['text_failed']            = 'The shop did not answer. Reload the page and check the list of vouchers before you try again.';
 $_['text_comment']           = "Your parcel is on its way with ACS Courier.\nVoucher: %s\nTrack it: %s";
+$_['text_all']               = 'Select all';
+$_['text_selected']          = '%s selected.';
+$_['text_files']             = 'ACS gives 10 labels in a file, so %s tabs open. Allow pop-ups for this page.';
 
 // Column
 $_['column_voucher']         = 'Voucher';
@@ -85,6 +88,7 @@ $_['entry_cod']              = 'Cash on delivery';
 $_['entry_cod_amount']       = 'Amount (€)';
 $_['entry_notes']            = 'Delivery notes';
 $_['entry_reference']        = 'Reference';
+$_['entry_start']            = 'First free label on the A4 page';
 
 // Help
 $_['help_environment']       = 'Start with Test. Live vouchers are real and ACS charges for them.';
@@ -102,6 +106,8 @@ $_['button_remove']          = 'Take off the list';
 $_['button_show_lists']      = 'Show the lists';
 $_['button_issue']           = 'Issue the pickup list';
 $_['button_print_list']      = 'Print';
+$_['button_print_thermal']   = 'Print selected on thermal';
+$_['button_print_a4']        = 'Print selected on A4';
 
 // Error
 $_['error_permission']       = 'Warning: You do not have permission to modify ACS Courier!';

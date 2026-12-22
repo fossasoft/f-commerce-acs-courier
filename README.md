@@ -4,6 +4,7 @@ A sample extension you can use in a shop: it makes ACS Courier vouchers from ord
 
 - **Order page**: an ACS Courier tab with the address, weight and cash on delivery filled in. One press creates the voucher, then you print its label (thermal or A4). It can change the order status and email the customer the tracking number.
 - **Vouchers without an order**
+- **Many labels at once**: tick vouchers in the list and print them together, on thermal labels or on A4 from the first free label
 - **Pickup lists**: issue, show and print the list of the day
 - Test and live credentials side by side, English and Greek
 
@@ -55,6 +56,7 @@ Good to know:
 - When ACS gives no clear answer (a timeout, for example), the voucher shows as **Not confirmed**. Look for it at ACS before you make another one.
 - The bin takes a voucher off the shop's list only. **Cancel it at ACS yourself.**
 - Labels are not stored in the shop. Each print asks ACS for the PDF.
+- ACS puts up to 10 labels in one file. For more, the shop opens one tab for each 10, so allow pop-ups. Printing many together follows the ACS documentation and has not been tried with a real account yet.
 - Live requests are kept 4 seconds apart, so issuing many vouchers takes a while.
 - The weight is the sum of the products' weights, without weights added by options.
 - More than one parcel on a voucher has not been tried with ACS. Test it first, and check that every parcel gets a label.
