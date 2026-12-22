@@ -1,32 +1,82 @@
-# ACS Courier for f-commerce
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset=".github/assets/loop-dark-still.webp">
+    <source media="(prefers-reduced-motion: reduce)" srcset=".github/assets/loop-light-still.webp">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/loop-dark.webp">
+    <img src=".github/assets/loop-light.webp" alt="Looping 3D animation: parcels ride a conveyor and get a label" width="480">
+  </picture>
+</p>
 
-A sample extension you can use in a shop: it makes ACS Courier vouchers from orders. It does not add a shipping method or prices to the checkout: use one of the built-in shipping methods for that.
+<h1 align="center">ACS Courier for f-commerce</h1>
 
-- **Order page**: an ACS Courier tab with the address, weight and cash on delivery filled in. One press creates the voucher, then you print its label (thermal or A4). It can change the order status and email the customer the tracking number.
-- **Vouchers without an order**
-- **Many labels at once**: tick vouchers in the list and print them together, on thermal labels or on A4 from the first free label
-- **Pickup lists**: issue, show and print the list of the day
-- Test and live credentials side by side, English and Greek
+<p align="center">Make ACS vouchers from your orders, print the labels and hand the driver the list of the day.</p>
 
-You need the ACS web service credentials: company ID and password, user ID and password, API key and billing code. ACS gives them to its business customers. Ask for test credentials too.
+<p align="center">
+  <a href="https://github.com/fossasoft/f-commerce-acs-courier/releases/latest"><img src="https://img.shields.io/github/v/release/fossasoft/f-commerce-acs-courier?style=flat-square&label=release&color=171717&labelColor=52525b" alt="Latest release"></a>
+  <a href="https://f-commerce.io"><img src="https://img.shields.io/badge/f--commerce-works%20with%202.12.0-171717?style=flat-square&labelColor=52525b" alt="f-commerce: works with 2.12.0"></a>
+  <a href="LICENSE.md"><img src="https://img.shields.io/badge/licence-GPL--3.0-171717?style=flat-square&labelColor=52525b" alt="licence: GPL-3.0"></a>
+</p>
 
-## Install
-
-1. Get `acs_courier.fcmod.zip`, or build it: `./build.sh` writes it to the repository's `dist/`. Keep the file name: it is the extension's code.
-2. In the admin, open **Extensions > Installer**. Under **Upload a package**, choose the zip and press **Upload**.
-3. Press **Install** beside ACS Courier. This copies its files.
-4. Open **Manage extensions** and choose **Other**. Press **Install** beside ACS Courier. This creates its table and adds the tab to the order page.
-5. Press **Edit** (the pencil) to open the settings.
-
-Or over SSH, in the shop's folder:
+<p align="center">
+  <a href="https://f-commerce.io">f-commerce.io</a> ·
+  <a href="https://docs.f-commerce.io/extensions">Documentation</a> ·
+  <a href="https://github.com/fossasoft/f-commerce-acs-courier/releases/latest">Download</a> ·
+  <a href="https://github.com/fossasoft/f-commerce-acs-courier/issues">Report a problem</a> ·
+  <a href="https://fossasoft.com">Fossasoft</a>
+</p>
 
 ```sh
-php fc package add acs_courier.fcmod.zip
-php fc package install acs_courier
+php fc package github https://github.com/fossasoft/f-commerce-acs-courier
 php fc extension install other acs_courier
 ```
 
-Then fill in the settings in the admin.
+## What it does
+
+| | |
+|---|---|
+| **From the order** | An ACS Courier tab with the address, weight and cash on delivery filled in. One press creates the voucher. |
+| **Labels** | Thermal or A4, one at a time or many together, from the first free label on the sheet |
+| **Pickup lists** | Issue, show and print the list of the day |
+| **Tell the customer** | Change the order status and email the tracking number |
+| **Without an order** | Vouchers for anything else you send |
+| **Test and live** | Both sets of credentials side by side |
+| **Languages** | English and Greek |
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/settings-dark.webp">
+    <img src=".github/assets/settings-light.webp" alt="The settings page of ACS Courier in the f-commerce admin" width="760">
+  </picture>
+</p>
+
+## How it works
+
+1. Open an order and choose the **ACS Courier** tab.
+2. Check the details and press **Create voucher**. ACS answers with the voucher number.
+3. Print the label. The customer gets the tracking number, if you ticked it.
+4. At the end of the day issue the pickup list and give it to the driver.
+
+## What you need
+
+- f-commerce, the newest version if you can. It was last checked with 2.12.0.
+- The ACS web service credentials: company ID and password, user ID and password, API key and billing code. ACS gives them to its business customers. Ask for test credentials too.
+- A shipping method for the checkout. This extension does not add one: use a built-in method and [shipping rules](https://docs.f-commerce.io/extensions).
+
+## Install
+
+**In the admin**
+
+1. Open **Extensions > Installer > Add from GitHub** and paste:
+
+   ```text
+   https://github.com/fossasoft/f-commerce-acs-courier
+   ```
+
+2. Open **Extensions > Extensions > Other**, press **Install** beside ACS Courier and then **Edit** (the pencil).
+
+**Over SSH**, in the shop's folder, run the commands at the top of this page.
+
+**From a file:** download `acs_courier.fcmod.zip` from the [latest release](https://github.com/fossasoft/f-commerce-acs-courier/releases/latest) and upload it in **Extensions > Installer**. Keep the file name: it is the extension's code.
 
 ## Set up
 
@@ -61,28 +111,26 @@ Good to know:
 - The weight is the sum of the products' weights, without weights added by options.
 - More than one parcel on a voucher has not been tried with ACS. Test it first, and check that every parcel gets a label.
 
+## Update
+
+**Extensions > Installer > Check** looks for a new release here, then press **Update**. Your settings stay. To update by itself, turn on **Automatic updates** for the package and schedule this from the shop's folder:
+
+```sh
+php fc package auto-update
+```
+
 ## Remove
 
 Press **Uninstall** beside ACS Courier in Manage extensions > Other first, then in Extensions > Installer. Its settings are deleted. The table with your vouchers (`acs_voucher`, after your table prefix) stays.
 
-## Updates from GitHub
+## For developers
 
-Paste `https://github.com/fossasoft/f-commerce-acs-courier` under **Extensions > Installer > Add from GitHub**. The installer downloads and installs the published package and saves this repository as its source. Open **Manage extensions > Other** to enable and configure ACS Courier.
+`./build.sh` writes the zip and its checksum to `dist/`. Raise the version in `package/install.json` for each release and attach both files to it.
 
-The Installer can check releases manually. To apply updates on a schedule, enable **Automatic updates** for the package and schedule `php fc package auto-update` from the shop directory as the account that owns the shop files.
+<details>
+<summary>What is where, and how to develop without ACS</summary>
 
-Maintainers can raise the version in `package/install.json`, run `./build.sh ./dist`, and attach both files to the matching GitHub release:
-
-```sh
-gh release create v1.1.0 dist/acs_courier.fcmod.zip dist/acs_courier.fcmod.zip.sha256 \
-  --title "ACS Courier 1.1.0" --notes "What changed"
-```
-
-The package identifies the courier using the [official ACS media kit logo](https://www.acscourier.net/en/useful-info/about-acs/acs-media-kit/).
-
-## Code
-
-```
+```text
 package/                          what goes in the zip
   install.json, icon.png
   system/library/acs_client.php   the ACS web service, without anything of the shop
@@ -94,10 +142,44 @@ tests/stub.php                    stands in for ACS
 acs-logo.png                      original ACS media kit logo
 ```
 
-To develop without ACS, run `ACS_STUB_LOG=/tmp/acs.log php -S 127.0.0.1:9099 tests/stub.php` and add this to **admin/config.php** of a development shop:
+Run the stand-in:
+
+```sh
+ACS_STUB_LOG=/tmp/acs.log php -S 127.0.0.1:9099 tests/stub.php
+```
+
+Then add this to `admin/config.php` of a development shop:
 
 ```php
 define('ACS_COURIER_URL', 'http://127.0.0.1:9099/');
 ```
 
 In the settings use company ID `demo`, company password `p&ss"word`, API key `stub-key` and anything for the rest. Recipient names `FAIL 500`, `FAIL ROW` and `FAIL HTML` make it fail. Never leave that line in a live shop: vouchers would not reach ACS.
+
+</details>
+
+How extensions are made: [docs.f-commerce.io/extensions](https://docs.f-commerce.io/extensions).
+
+## More for your shop
+
+| | |
+|---|---|
+| Payments | [Piraeus Bank](https://github.com/fossasoft/f-commerce-piraeus-bank) · [myPOS](https://github.com/fossasoft/f-commerce-mypos) |
+| Couriers | [ELTA Courier](https://github.com/fossasoft/f-commerce-elta-courier) |
+| Marketplaces and feeds | [Skroutz](https://github.com/fossasoft/f-commerce-skroutz) · [BestPrice](https://github.com/fossasoft/f-commerce-bestprice) · [Product Feeds](https://github.com/fossasoft/f-commerce-product-feeds) |
+| Analytics and ads | [Google Analytics and Ads](https://github.com/fossasoft/f-commerce-google) · [Meta Pixel](https://github.com/fossasoft/f-commerce-meta) · [TikTok Pixel](https://github.com/fossasoft/f-commerce-tiktok) |
+| Alerts | [Telegram Alerts](https://github.com/fossasoft/f-commerce-telegram) |
+| Languages | [Greek language pack](https://github.com/fossasoft/f-commerce-greek) |
+
+The extensions that come with the shop are in the [catalog](https://f-commerce.io/marketplace).
+
+## Licence
+
+[GNU GPL version 3](LICENSE.md). This extension is made by Fossasoft. ACS did not make it and does not support it. The ACS logo comes from the [official media kit](https://www.acscourier.net/en/useful-info/about-acs/acs-media-kit/).
+
+---
+
+<p align="center">
+  Made by <a href="https://fossasoft.com">Fossasoft</a> for <a href="https://f-commerce.io">f-commerce</a>, the free, open source shop you host yourself.<br>
+  <a href="https://github.com/fossasoft/f-commerce">Source code</a> · <a href="https://docs.f-commerce.io">Documentation</a> · <a href="https://demo.f-commerce.io">Live demo</a> · <a href="https://discord.gg/4hR8AMYH6">Discord</a>
+</p>
