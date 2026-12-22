@@ -76,6 +76,8 @@ gh release create v1.1.0 dist/acs_courier.fcmod.zip dist/acs_courier.fcmod.zip.s
   --title "ACS Courier 1.1.0" --notes "What changed"
 ```
 
+The package identifies the courier using the [official ACS media kit logo](https://www.acscourier.net/en/useful-info/about-acs/acs-media-kit/).
+
 ## Code
 
 ```
@@ -87,7 +89,7 @@ package/                          what goes in the zip
   admin/model/other/              the voucher table
   admin/language/, admin/view/
 tests/stub.php                    stands in for ACS
-icon.svg                          source of icon.png
+acs-logo.png                      original ACS media kit logo
 ```
 
 To develop without ACS, run `ACS_STUB_LOG=/tmp/acs.log php -S 127.0.0.1:9099 tests/stub.php` and add this to **admin/config.php** of a development shop:
