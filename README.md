@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="https://github.com/fossasoft/f-commerce-acs-courier/releases/latest"><img src="https://img.shields.io/github/v/release/fossasoft/f-commerce-acs-courier?style=flat-square&label=release&color=171717&labelColor=52525b" alt="Latest release"></a>
-  <a href="https://f-commerce.io"><img src="https://img.shields.io/badge/f--commerce-works%20with%202.12.0-171717?style=flat-square&labelColor=52525b" alt="f-commerce: works with 2.12.0"></a>
+  <a href="https://f-commerce.io"><img src="https://img.shields.io/badge/f--commerce-works%20with%203.4.3-171717?style=flat-square&labelColor=52525b" alt="f-commerce: works with 3.4.3"></a>
   <a href="LICENSE.md"><img src="https://img.shields.io/badge/licence-GPL--3.0-171717?style=flat-square&labelColor=52525b" alt="licence: GPL-3.0"></a>
 </p>
 
@@ -58,7 +58,7 @@ php fc extension install other acs_courier
 
 ## What you need
 
-- f-commerce, the newest version if you can. It was last checked with 2.12.0.
+- f-commerce, the newest version if you can. It was last checked with 3.4.3.
 - The ACS web service credentials: company ID and password, user ID and password, API key and billing code. ACS gives them to its business customers. Ask for test credentials too.
 - A shipping method for the checkout. This extension does not add one: use a built-in method and [shipping rules](https://docs.f-commerce.io/extensions).
 
