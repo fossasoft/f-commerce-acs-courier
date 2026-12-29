@@ -58,7 +58,7 @@ php fc extension install other acs_courier
 
 ## What you need
 
-- f-commerce, the newest version if you can. It was last checked with 3.4.3.
+- f-commerce, the newest version if you can. It was last checked with 3.5.0.
 - The ACS web service credentials: company ID and password, user ID and password, API key and billing code. ACS gives them to its business customers. Ask for test credentials too.
 - A shipping method for the checkout. This extension does not add one: use a built-in method and [shipping rules](https://docs.f-commerce.io/extensions).
 
@@ -88,7 +88,11 @@ php fc extension install other acs_courier
 |---|---|
 | Sender | The sender name on the voucher. Your shop's name at first. |
 | Weight | For orders whose products have no weight. ACS takes 0.5 kg or more. |
+| Weight from the products | On at first. Off: every order starts with the weight above |
+| Size | Length, width and height in cm that a new voucher starts with. Empty at first |
+| Customer's comment as notes | Puts what the customer wrote at the checkout in the delivery notes. Off at first |
 | Label | The label of the "Print the label" link. The list offers both kinds. |
+| Label without an order | The same, for shipments you make without an order |
 | Paid on delivery | Payment methods that fill in cash on delivery with the order's total, in euro. Cash On Delivery is selected by default. |
 | Order status, Email the customer | Filled in on the order page; you can change them for each voucher |
 
@@ -100,6 +104,8 @@ Other user groups need access to `extension/acs_courier/other/acs_courier` in Sy
 
 1. Create and print the vouchers of the day's orders.
 2. In the extension's **Pickup lists** tab, issue the list, print it and give it to the driver.
+
+When ACS sends its Excel file with the cash on delivery it paid out, choose it in the **Cash on delivery paid out** tab. The shop reads the voucher numbers in the second column, shows their orders and changes their status together, without emailing the customers. Your browser reads the file; only the numbers go to the shop.
 
 Good to know:
 
@@ -175,7 +181,7 @@ The extensions that come with the shop are in the [catalog](https://f-commerce.i
 
 ## Licence
 
-[GNU GPL version 3](LICENSE.md). This extension is made by Fossasoft. ACS did not make it and does not support it. The ACS logo comes from the [official media kit](https://www.acscourier.net/en/useful-info/about-acs/acs-media-kit/).
+[GNU GPL version 3](LICENSE.md). Excel files are read with [SheetJS](https://sheetjs.com) (`admin/view/javascript/xlsx.core.min.js`, Apache License 2.0). This extension is made by Fossasoft. ACS did not make it and does not support it. The ACS logo comes from the [official media kit](https://www.acscourier.net/en/useful-info/about-acs/acs-media-kit/).
 
 ---
 

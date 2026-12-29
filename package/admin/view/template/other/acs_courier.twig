@@ -21,6 +21,7 @@
           <li class="nav-item"><a href="#tab-settings" data-bs-toggle="tab" class="nav-link active">{{ text_settings }}</a></li>
           <li class="nav-item"><a href="#tab-vouchers" data-bs-toggle="tab" class="nav-link">{{ text_vouchers }}</a></li>
           <li class="nav-item"><a href="#tab-pickup" data-bs-toggle="tab" class="nav-link">{{ text_pickup }}</a></li>
+          <li class="nav-item"><a href="#tab-payout" data-bs-toggle="tab" class="nav-link">{{ text_payout }}</a></li>
         </ul>
         <div class="tab-content">
           <div id="tab-settings" class="tab-pane active">
@@ -77,11 +78,52 @@
                   </div>
                 </div>
                 <div class="row mb-3">
+                  <label for="input-weight-products" class="col-sm-2 col-form-label">{{ entry_weight_products }}</label>
+                  <div class="col-sm-10">
+                    <div class="form-check form-switch form-switch-lg">
+                      <input type="hidden" name="other_acs_courier_weight_products" value="0"/>
+                      <input type="checkbox" name="other_acs_courier_weight_products" value="1" id="input-weight-products" class="form-check-input"{% if weight_products %} checked{% endif %}/>
+                    </div>
+                    <div class="form-text">{{ help_weight_products }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-length" class="col-sm-2 col-form-label">{{ entry_size }}</label>
+                  <div class="col-sm-10">
+                    <div id="input-size" class="input-group">
+                      <input type="text" inputmode="decimal" name="other_acs_courier_length" value="{{ size.length }}" placeholder="{{ entry_length }}" aria-label="{{ entry_length }}" id="input-length" class="form-control"/>
+                      <input type="text" inputmode="decimal" name="other_acs_courier_width" value="{{ size.width }}" placeholder="{{ entry_width }}" aria-label="{{ entry_width }}" class="form-control"/>
+                      <input type="text" inputmode="decimal" name="other_acs_courier_height" value="{{ size.height }}" placeholder="{{ entry_height }}" aria-label="{{ entry_height }}" class="form-control"/>
+                    </div>
+                    <div id="error-size" class="invalid-feedback"></div>
+                    <div class="form-text">{{ help_size }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-comment" class="col-sm-2 col-form-label">{{ entry_comment }}</label>
+                  <div class="col-sm-10">
+                    <div class="form-check form-switch form-switch-lg">
+                      <input type="hidden" name="other_acs_courier_comment" value="0"/>
+                      <input type="checkbox" name="other_acs_courier_comment" value="1" id="input-comment" class="form-check-input"{% if comment %} checked{% endif %}/>
+                    </div>
+                    <div class="form-text">{{ help_comment }}</div>
+                  </div>
+                </div>
+                <div class="row mb-3">
                   <label for="input-print-type" class="col-sm-2 col-form-label">{{ entry_print_type }}</label>
                   <div class="col-sm-10">
                     <select name="other_acs_courier_print_type" id="input-print-type" class="form-select">
                       <option value="1"{% if print_type == 1 %} selected{% endif %}>{{ text_thermal }}</option>
                       <option value="2"{% if print_type == 2 %} selected{% endif %}>{{ text_a4 }}</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row mb-3">
+                  <label for="input-print-custom" class="col-sm-2 col-form-label">{{ entry_print_custom }}</label>
+                  <div class="col-sm-10">
+                    <select name="other_acs_courier_print_custom" id="input-print-custom" class="form-select">
+                      <option value="1"{% if print_type_custom == 1 %} selected{% endif %}>{{ text_thermal }}</option>
+                      <option value="2"{% if print_type_custom == 2 %} selected{% endif %}>{{ text_a4 }}</option>
                     </select>
                   </div>
                 </div>
@@ -122,6 +164,33 @@
             </form>
           </div>
           <div id="tab-vouchers" class="tab-pane">{{ voucher_form }}{{ voucher_list }}</div>
+          <div id="tab-payout" class="tab-pane">
+            <p>{{ text_payout_help }}</p>
+            <div id="acs-payout-alert" role="status"></div>
+            <div class="mb-3">
+              <label for="input-payout-file" class="form-label">{{ entry_payout_file }}</label>
+              <input type="file" accept=".xls,.xlsx" id="input-payout-file" class="form-control"/>
+            </div>
+            <div id="acs-payout" class="d-none">
+              <p id="acs-payout-count"></p>
+              <p id="acs-payout-orders" class="fw-bold"></p>
+              <p id="acs-payout-missing" class="text-muted"></p>
+              <div class="row g-3 align-items-end mb-3">
+                <div class="col-md-4">
+                  <label for="input-payout-status" class="form-label">{{ entry_order_status }}</label>
+                  <select id="input-payout-status" class="form-select">
+                    <option value="0">{{ text_select }}</option>
+                    {% for order_status in order_statuses %}
+                      <option value="{{ order_status.order_status_id }}">{{ order_status.name }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-md-8">
+                  <button type="button" id="button-payout" class="btn btn-primary">{{ button_payout }}</button>
+                </div>
+              </div>
+            </div>
+          </div>
           <div id="tab-pickup" class="tab-pane">
             <p>{{ text_pickup_help }}</p>
             <div id="acs-pickup-alert" role="status"></div>
@@ -222,6 +291,138 @@ $('#input-environment').on('change', function() {
                 message('success', json['success'], json['print']);
             });
         }
+    });
+})();
+
+(function() {
+    var orders = [];
+
+    function message(type, text) {
+        $('#acs-payout-alert').empty().append($('<div class="alert"></div>').addClass('alert-' + type).text(text));
+    }
+
+    function failed() {
+        message('danger', '{{ text_failed|escape('js') }}');
+    }
+
+    // The reader of Excel files is big, so it comes with the first file
+    function reader(ready) {
+        if (window.XLSX) {
+            ready();
+        } else {
+            $.ajax({url: '{{ payout_script|escape('js') }}', dataType: 'script', cache: true}).done(ready).fail(failed);
+        }
+    }
+
+    // The files of ACS have a line of titles and the voucher numbers in the second column
+    function numbers(data) {
+        var book = XLSX.read(data, {type: 'array'});
+
+        return XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]], {header: 1, raw: false}).slice(1).map(function(row) {
+            return row[1] ? String(row[1]).replace(/[\s,]/g, '') : '';
+        }).filter(function(number, i, all) {
+            return number && all.indexOf(number) == i;
+        });
+    }
+
+    function find(list) {
+        $.ajax({
+            url: '{{ payout|escape('js') }}',
+            type: 'post',
+            dataType: 'json',
+            data: {numbers: list.join(',')},
+            success: function(json) {
+                if (json['error']) {
+                    message('danger', json['error']['warning']);
+
+                    return;
+                }
+
+                orders = json['orders'];
+
+                $('#acs-payout').removeClass('d-none');
+                $('#acs-payout-count').text('{{ text_payout_found|escape('js') }}'.replace('%s', list.length).replace('%s', orders.length));
+                $('#acs-payout-orders').text(orders.map(function(id) {
+                    return '#' + id;
+                }).join(', '));
+                $('#acs-payout-missing').text(json['missing'].length ? '{{ text_payout_missing|escape('js') }}'.replace('%s', json['missing'].join(', ')) : '');
+                $('#button-payout').prop('disabled', !orders.length);
+            },
+            error: failed
+        });
+    }
+
+    $('#input-payout-file').on('change', function() {
+        var file = this.files[0];
+
+        orders = [];
+
+        $('#acs-payout-alert').empty();
+        $('#acs-payout').addClass('d-none');
+
+        if (!file) {
+            return;
+        }
+
+        reader(function() {
+            file.arrayBuffer().then(numbers).then(function(list) {
+                if (list.length) {
+                    find(list);
+                } else {
+                    message('danger', '{{ error_payout_file|escape('js') }}');
+                }
+            }).catch(function() {
+                message('danger', '{{ error_payout_file|escape('js') }}');
+            });
+        });
+    });
+
+    $('#button-payout').on('click', function() {
+        var button = this, changed = [], errors = [], status = $('#input-payout-status').val();
+
+        if (status == '0') {
+            message('danger', '{{ error_payout_status|escape('js') }}');
+
+            return;
+        }
+
+        // The shop changes up to 200 orders at a time
+        function next(from) {
+            if (from >= orders.length) {
+                $(button).button('reset');
+
+                message(errors.length ? 'danger' : 'success', changed.concat(errors).join(' '));
+
+                return;
+            }
+
+            $.ajax({
+                url: '{{ payout_status|escape('js') }}',
+                type: 'post',
+                dataType: 'json',
+                data: {selected: orders.slice(from, from + 200), order_status_id: status, notify: 0},
+                success: function(json) {
+                    if (json['success']) {
+                        changed.push(json['success']);
+                    }
+
+                    if (json['error']) {
+                        errors.push(json['error']);
+                    }
+
+                    next(from + 200);
+                },
+                error: function() {
+                    $(button).button('reset');
+
+                    failed();
+                }
+            });
+        }
+
+        $(button).button('loading');
+
+        next(0);
     });
 })();
 //--></script>

@@ -69,7 +69,11 @@ class AcsCourier extends \Fcommerce\System\Engine\Controller {
 		$data['environment'] = $this->environment();
 		$data['sender'] = (string)$this->config->get('other_acs_courier_sender') ?: $this->plain((string)$this->config->get('config_name'));
 		$data['weight'] = $this->defaultWeight();
+		$data['weight_products'] = $this->weightFromProducts();
+		$data['size'] = $this->defaultSize();
+		$data['comment'] = (bool)$this->config->get('other_acs_courier_comment');
 		$data['print_type'] = $this->printType();
+		$data['print_type_custom'] = $this->printType(0);
 		$data['order_status_id'] = (int)$this->config->get('other_acs_courier_order_status_id');
 		$data['notify'] = (bool)$this->config->get('other_acs_courier_notify');
 		$data['status'] = (bool)$this->config->get('other_acs_courier_status');
@@ -100,8 +104,13 @@ class AcsCourier extends \Fcommerce\System\Engine\Controller {
 			'country'  => 'GR',
 			'quantity' => 1,
 			'weight'   => $data['weight']
-		]);
+		] + $data['size']);
 		$data['voucher_list'] = $this->vouchers(0);
+
+		// Cash on delivery that ACS paid out
+		$data['payout'] = $this->url->link(self::ROUTE . '.payout', $token, true);
+		$data['payout_status'] = $this->url->link('sale/order.status', $token, true);
+		$data['payout_script'] = HTTP_CATALOG . 'extension/acs_courier/admin/view/javascript/xlsx.core.min.js';
 
 		// Pickup lists
 		$data['pickup_date'] = $this->pickupDate();
@@ -153,6 +162,19 @@ class AcsCourier extends \Fcommerce\System\Engine\Controller {
 				$json['error']['weight'] = $this->language->get('error_weight');
 			}
 
+			$size = [];
+
+			foreach (['length', 'width', 'height'] as $key) {
+				$value = $this->input('other_acs_courier_' . $key);
+				$number = $value === '' ? 0.0 : $this->decimal($value);
+
+				if ($number === null) {
+					$json['error']['size'] = $this->language->get('error_number');
+				}
+
+				$size['other_acs_courier_' . $key] = $number ? (string)$number : '';
+			}
+
 			if ($json) {
 				$json['error']['warning'] = $this->language->get('error_warning');
 			}
@@ -161,11 +183,14 @@ class AcsCourier extends \Fcommerce\System\Engine\Controller {
 		if (!$json) {
 			$cod = (array)($this->request->post['other_acs_courier_cod'] ?? []);
 
-			$settings += [
+			$settings += $size + [
 				'other_acs_courier_environment'     => $environment,
 				'other_acs_courier_sender'          => $this->input('other_acs_courier_sender'),
 				'other_acs_courier_weight'          => (string)$weight,
+				'other_acs_courier_weight_products' => $this->input('other_acs_courier_weight_products') ? '1' : '0',
+				'other_acs_courier_comment'         => $this->input('other_acs_courier_comment') ? '1' : '0',
 				'other_acs_courier_print_type'      => $this->input('other_acs_courier_print_type') == '2' ? '2' : '1',
+				'other_acs_courier_print_custom'    => $this->input('other_acs_courier_print_custom') == '2' ? '2' : '1',
 				'other_acs_courier_cod'             => array_values(array_filter($cod, fn ($code): bool => is_string($code) && preg_match('/^[a-z0-9_]+$/i', $code))),
 				'other_acs_courier_order_status_id' => (string)(int)$this->input('other_acs_courier_order_status_id'),
 				'other_acs_courier_notify'          => $this->input('other_acs_courier_notify') ? '1' : '0',
@@ -259,7 +284,7 @@ class AcsCourier extends \Fcommerce\System\Engine\Controller {
 			$total = $this->currency->has('EUR') ? $this->currency->convert($total, $this->config->get('config_currency'), 'EUR') : 0;
 		}
 
-		$weight = $this->model_extension_acs_courier_other_acs_courier->getOrderWeight($order_id);
+		$weight = $this->weightFromProducts() ? $this->model_extension_acs_courier_other_acs_courier->getOrderWeight($order_id) : 0;
 
 		$values = [
 			'order_id'   => $order_id,
@@ -275,8 +300,9 @@ class AcsCourier extends \Fcommerce\System\Engine\Controller {
 			'cod_amount' => $total > 0 ? number_format($total, 2, '.', '') : '',
 			'quantity'   => 1,
 			'weight'     => $weight > 0 ? max(0.5, $weight) : $this->defaultWeight(),
+			'notes'      => $this->config->get('other_acs_courier_comment') ? trim((string)preg_replace('/\s+/u', ' ', (string)$order_info['comment'])) : '',
 			'status_id'  => (int)$order_info['order_status_id']
-		];
+		] + $this->defaultSize();
 
 		return $this->form(array_map(fn ($value) => is_string($value) ? $this->plain($value) : $value, $values)) . $this->vouchers($order_id);
 	}
@@ -454,7 +480,7 @@ class AcsCourier extends \Fcommerce\System\Engine\Controller {
 			return;
 		}
 
-		$print_type = (int)($this->request->get['print_type'] ?? $this->printType());
+		$print_type = (int)($this->request->get['print_type'] ?? $this->printType((int)$voucher_info['order_id']));
 
 		try {
 			$this->pdf($client->printVoucher(implode(',', $numbers), $print_type, (int)($this->request->get['start'] ?? 1)), 'acs-' . (count($numbers) > 1 ? 'labels-' . count($numbers) : $numbers[0]));
@@ -579,6 +605,30 @@ class AcsCourier extends \Fcommerce\System\Engine\Controller {
 				$this->message(sprintf($this->language->get('error_acs'), $e->getMessage()));
 			}
 		}
+	}
+
+	/**
+	 * The orders of the voucher numbers in an ACS payout file
+	 *
+	 * @return void
+	 */
+	public function payout(): void {
+		$this->load->language(self::ROUTE);
+
+		$json = $this->guard();
+
+		if (!$json) {
+			$numbers = array_slice(array_unique(array_filter(array_map(fn (string $number): string => strtoupper((string)preg_replace('/\s+/', '', $number)), explode(',', $this->input('numbers'))))), 0, 5000);
+
+			$this->load->model(self::ROUTE);
+
+			$found = $numbers ? $this->model_extension_acs_courier_other_acs_courier->getOrdersByVoucherNos($numbers) : [];
+
+			$json['orders'] = array_values(array_unique($found));
+			$json['missing'] = array_values(array_diff($numbers, array_map('strval', array_keys($found))));
+		}
+
+		$this->json($json);
 	}
 
 	/**
@@ -779,12 +829,43 @@ class AcsCourier extends \Fcommerce\System\Engine\Controller {
 		return $this->config->get('other_acs_courier_environment') == 'live' ? 'live' : 'test';
 	}
 
-	private function printType(): int {
-		return (int)$this->config->get('other_acs_courier_print_type') == AcsClient::PRINT_A4 ? AcsClient::PRINT_A4 : AcsClient::PRINT_THERMAL;
+	/**
+	 * The label for vouchers of an order, or with 0 of a shipment without one
+	 *
+	 * @param int $order_id
+	 *
+	 * @return int
+	 */
+	private function printType(int $order_id = 1): int {
+		$type = $order_id ? null : $this->config->get('other_acs_courier_print_custom');
+
+		return (int)($type ?: $this->config->get('other_acs_courier_print_type')) == AcsClient::PRINT_A4 ? AcsClient::PRINT_A4 : AcsClient::PRINT_THERMAL;
 	}
 
 	private function defaultWeight(): float {
 		return max(0.5, (float)$this->config->get('other_acs_courier_weight'));
+	}
+
+	/**
+	 * Settings saved before 1.2.0 do not have it: they used the products' weight
+	 *
+	 * @return bool
+	 */
+	private function weightFromProducts(): bool {
+		return !$this->config->has('other_acs_courier_weight_products') || $this->config->get('other_acs_courier_weight_products');
+	}
+
+	/**
+	 * @return array<string, string> length, width and height in cm, empty when not set
+	 */
+	private function defaultSize(): array {
+		$size = [];
+
+		foreach (['length', 'width', 'height'] as $key) {
+			$size[$key] = (string)$this->config->get('other_acs_courier_' . $key);
+		}
+
+		return $size;
 	}
 
 	/**

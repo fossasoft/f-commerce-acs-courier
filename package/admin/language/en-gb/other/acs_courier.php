@@ -39,6 +39,11 @@ $_['text_comment']           = "Your parcel is on its way with ACS Courier.\nVou
 $_['text_all']               = 'Select all';
 $_['text_selected']          = '%s selected.';
 $_['text_files']             = 'ACS gives 10 labels in a file, so %s tabs open. Allow pop-ups for this page.';
+$_['text_payout']            = 'Cash on delivery paid out';
+$_['text_payout_help']       = 'Choose the Excel file that ACS sends with the cash on delivery it paid you. The shop finds the orders of its voucher numbers, and you change their status together. Customers get no email.';
+$_['text_payout_found']      = 'Vouchers in the file: %s. Orders found: %s.';
+$_['text_payout_missing']    = 'Not vouchers of an order in this shop: %s';
+$_['text_select']            = '-- Choose --';
 
 // Column
 $_['column_voucher']         = 'Voucher';
@@ -89,6 +94,11 @@ $_['entry_cod_amount']       = 'Amount (€)';
 $_['entry_notes']            = 'Delivery notes';
 $_['entry_reference']        = 'Reference';
 $_['entry_start']            = 'First free label on the A4 page';
+$_['entry_weight_products']  = 'Weight from the products';
+$_['entry_size']             = 'Size (cm)';
+$_['entry_comment']          = 'Customer\'s comment as notes';
+$_['entry_print_custom']     = 'Label without an order';
+$_['entry_payout_file']      = 'File from ACS (.xls or .xlsx)';
 
 // Help
 $_['help_environment']       = 'Start with Test. Live vouchers are real and ACS charges for them.';
@@ -98,6 +108,9 @@ $_['help_cod_payments']      = 'Orders paid with these methods get cash on deliv
 $_['help_order_status']      = 'Filled in on the order page for after a voucher is created.';
 $_['help_address']           = 'The street, with its number when you leave Number empty.';
 $_['help_reference']         = 'Empty: the order number.';
+$_['help_weight_products']   = 'Off: every order starts with the weight above.';
+$_['help_size']              = 'Length, width and height that a new voucher starts with. Empty: no size.';
+$_['help_comment']           = 'Fills in the delivery notes, which ACS prints on the voucher, with what the customer wrote at the checkout.';
 
 // Button
 $_['button_create']          = 'Create voucher';
@@ -108,6 +121,7 @@ $_['button_issue']           = 'Issue the pickup list';
 $_['button_print_list']      = 'Print';
 $_['button_print_thermal']   = 'Print selected on thermal';
 $_['button_print_a4']        = 'Print selected on A4';
+$_['button_payout']          = 'Change the status';
 
 // Error
 $_['error_permission']       = 'Warning: You do not have permission to modify ACS Courier!';
@@ -130,3 +144,5 @@ $_['error_date']             = 'Warning: Choose a date!';
 $_['error_acs']              = 'ACS: %s';
 $_['error_uncertain']        = 'ACS gave no clear answer (%s). The voucher may exist: check at ACS before you create another one.';
 $_['error_uncertain_pickup'] = 'ACS gave no clear answer (%s). Press "Show the lists" to see whether the list was issued.';
+$_['error_payout_file']      = 'Warning: No voucher numbers were found in the second column of this file!';
+$_['error_payout_status']    = 'Warning: Choose an order status!';

@@ -139,6 +139,19 @@ class AcsCourier extends \Fcommerce\System\Engine\Model {
 	}
 
 	/**
+	 * Get Orders By Voucher Nos
+	 *
+	 * @param array<int, string> $numbers
+	 *
+	 * @return array<string, int> order_id by voucher number, only of live vouchers that belong to an order
+	 */
+	public function getOrdersByVoucherNos(array $numbers): array {
+		$query = $this->db->query("SELECT `voucher_no`, `order_id` FROM `" . DB_PREFIX . "acs_voucher` WHERE `order_id` > '0' AND `status` = '1' AND `environment` = 'live' AND `voucher_no` IN ('" . implode("', '", array_map(fn (string $number): string => $this->db->escape($number), $numbers)) . "') ORDER BY `order_id`");
+
+		return array_map('intval', array_column($query->rows, 'order_id', 'voucher_no'));
+	}
+
+	/**
 	 * Get Order Weight
 	 *
 	 * The weight of the products in an order, in kg. Weights of options are not included.
