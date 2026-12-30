@@ -126,7 +126,13 @@
                 }
 
                 $('#input-order-status').val($('#input-acs-order-status').val());
-                $('#history').load('index.php?route=sale/order.history&user_token={{ user_token|escape('js') }}&order_id={{ v.order_id }}');
+
+                // Newer shops show the status at the top of the page too
+                if (window.order_refresh) {
+                    order_refresh(['#order-facts', '#history']);
+                } else {
+                    $('#history').load('index.php?route=sale/order.history&user_token={{ user_token|escape('js') }}&order_id={{ v.order_id }}');
+                }
             },
             error: failed
         });
